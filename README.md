@@ -2,6 +2,8 @@
 
 Astro site, black and white, deployed to GitHub Pages.
 
+Live: https://owena0215.github.io/OwenAndrews.io/
+
 ## Run locally
 
 ```
