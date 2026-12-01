@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/util';
+---
+
+<Base title="404 | Owen Andrews" description="Page not found.">
+  <section class="page-head" style="min-height:60vh">
+    <div class="wrap">
+      <span class="label">ERROR 404 / Out of scope</span>
+      <h1>Nothing to exploit here.</h1>
+      <p class="lede">This page doesn't exist. Press <code class="mono">`</code> and type <code class="mono">help</code>, or head back.</p>
+      <div class="btns" style="margin-top:32px"><a class="btn btn-solid" href={url('')}>← Home</a></div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,20 @@
+---
+// Renders a mailto link without the address in the HTML.
+// site.ts decodes data-eu/data-ed and fills in href (and text when showAddress).
+import type { Email } from '../config';
+
+interface Props {
+  email: Email;
+  class?: string;
+  showAddress?: boolean;
+}
+const { email, class: cls, showAddress = false } = Astro.props;
+---
+
+<a
+  class={cls}
+  href="#contact"
+  data-eu={email.user}
+  data-ed={email.domain}
+  data-show={showAddress ? '1' : undefined}
+><slot /></a>

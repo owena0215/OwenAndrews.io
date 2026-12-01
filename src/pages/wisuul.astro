@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import SoundCloud from '../components/SoundCloud.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { WISUUL } from '../config';
+import { url, pad } from '../lib/util';
+
+const heroImg = url(WISUUL.pressPhoto ?? WISUUL.poster);
+---
+
+<Base
+  title="wisuul. | Press kit and bookings"
+  description="wisuul. is a hard techno and industrial producer and DJ from North Carolina. Press kit, releases, mixes and bookings."
+>
+  <!-- 1. Hero -->
+  <section class="wisuul pk-hero">
+    <div class="wisuul-bg" aria-hidden="true">
+      <img src={heroImg} alt="" decoding="async" />
+    </div>
+    <div class="wrap">
+      <div class="crumbs label"><a href={url('#wisuul')}>← Owen Andrews</a><span>/</span><span class="label-fg">Press kit</span></div>
+      <h1 class="wordmark" style="margin-top:32px">wisuul.</h1>
+      <p class="label label-fg" style="margin-top:20px">Hard techno / industrial / North Carolina</p>
+    </div>
+  </section>
+
+  <!-- 2. Bio -->
+  <section class="block">
+    <div class="wrap about-grid">
+      <span class="label">01 / Bio</span>
+      <p class="about-copy">
+        wisuul. is a hard techno and industrial producer and DJ from North Carolina, splitting time between the Boone and
+        Charlotte scenes. Built from a dorm room studio, the sound is fast, heavy and stripped down. wisuul. has played
+        Hangar 1819, Milestone Club and Betsey's Barn, with releases out on all major platforms.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. Releases -->
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><span class="label">02 / Releases</span></div>
+      <ul class="rows">
+        {
+          WISUUL.releases.map((r, i) => (
+            <li class="row">
+              <span class="label r-label">REL {pad(i + 1)}</span>
+              <span class="r-name">{r.title}</span>
+              <span class="label">{r.type}{r.year ? ` / ${r.year}` : ''}</span>
+              <a class="r-target" href={r.href} target="_blank" rel="noopener">Listen ↗</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Featured mix -->
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><span class="label">03 / Featured mix</span></div>
+      <div style="max-width:720px">
+        <SoundCloud track={WISUUL.featuredMix.soundcloud} title={WISUUL.featuredMix.title} label="FEATURED MIX" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Played at -->
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><span class="label">04 / Played at</span></div>
+      <ul class="rows">
+        {
+          WISUUL.played.map((p) => (
+            <li class="row" style="grid-template-columns:1fr auto">
+              <span class="r-name">{p.venue}</span>
+              <span class="mono" style="color:var(--muted)">{p.city}, NC</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Downloads -->
+  <section class="block">
+    <div class="wrap">
+      <div class="block-head"><span class="label">05 / Downloads</span></div>
+      <div class="grid-3">
+        {
+          WISUUL.downloads.map((dl) =>
+            dl.href ? (
+              <a class="card" href={url(dl.href)} download>
+                <span class="label label-fg">{dl.format}</span>
+                <h3>{dl.label}</h3>
+                <span class="go">Download ↓</span>
+              </a>
+            ) : (
+              <EmailLink email={WISUUL.bookingEmail} class="card">
+                <span class="label label-fg">{dl.format}</span>
+                <h3>{dl.label}</h3>
+                <span class="go">Available on request →</span>
+              </EmailLink>
+            ),
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 + 8. Bookings and links -->
+  <section class="section contact">
+    <div class="wrap">
+      <span class="label rule" style="display:flex;gap:12px">06 / Bookings</span>
+      <h2 style="margin-top:24px">Book wisuul.</h2>
+      <p class="copy">Clubs, warehouses, festivals and support slots across the Southeast.</p>
+      <nav class="link-list" aria-label="Bookings and socials">
+        <EmailLink email={WISUUL.bookingEmail}>Bookings email <span class="label">↗</span></EmailLink>
+        {
+          WISUUL.socials.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener">
+              {s.label} <span class="label">@wisuul ↗</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pk-hero { padding-block: 72px 96px; border-bottom: 1px solid var(--border); }
+  @media (min-width: 768px) { .pk-hero { padding-block: 104px 140px; } }
+</style>

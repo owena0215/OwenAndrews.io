@@ -1,0 +1,329 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StatusTag from '../components/StatusTag.astro';
+import SoundCloud from '../components/SoundCloud.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { CONTACT, HERO_INFO, LAB_STATS, EXPERIENCE, EDUCATION, WISUUL } from '../config';
+import { url, pad, fmtMonth, STATUSES } from '../lib/util';
+
+const cases = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
+const certs = (await getCollection('certs')).sort((a, b) => a.data.order - b.data.order);
+const builds = (await getCollection('builds')).sort((a, b) => a.data.order - b.data.order);
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const stats = [
+  LAB_STATS.boxesRooted ? { n: String(LAB_STATS.boxesRooted), l: 'Boxes rooted' } : null,
+  writeups.length ? { n: String(writeups.length), l: 'Writeups published' } : null,
+  LAB_STATS.ncl ? { n: `${LAB_STATS.ncl.rank}`, l: `NCL rank of ${LAB_STATS.ncl.of}` } : null,
+].filter(Boolean) as { n: string; l: string }[];
+
+const experience = EXPERIENCE.filter((e) => e.title);
+const statusNote: Record<string, string> = {
+  RECON: 'Planned and scoped',
+  EXPLOITING: 'Actively building',
+  REPORTED: 'Done, with proof',
+};
+---
+
+<Base>
+  <!-- 01 HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-top">
+        <span class="label label-fg">01 / Owen Andrews</span>
+        <StatusTag status="EXPLOITING" />
+      </div>
+      <h1>I find the way in before attackers do.<span class="caret" aria-hidden="true"></span></h1>
+      <p class="sub">
+        Cybersecurity student at App State building toward <strong>red teaming and AI security</strong>. Breaking my own
+        stuff first, then writing it up.
+      </p>
+      <div class="btns">
+        <a class="btn btn-solid" href="#arsenal">View the arsenal <span class="arrow">→</span></a>
+        <a class="btn" href="#resume">Resume</a>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+      <dl class="info-grid">
+        {
+          HERO_INFO.map((item, i) => (
+            <div class="info-cell">
+              <dt class="label">
+                {pad(i + 1)} {item.label}
+              </dt>
+              <dd class="v" style="margin:0">{item.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- 02 ARSENAL -->
+  <section class="section" id="arsenal">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="label rule">02 / Arsenal</span>
+        <h2>Arsenal</h2>
+        <p class="intro">Tools and labs I'm building. Each one gets a full case study once it's reported.</p>
+        <div class="legend">
+          {STATUSES.map((s) => (
+            <span class="legend-item"><StatusTag status={s} /><span class="mono" style="color:var(--muted);font-size:12px">{statusNote[s]}</span></span>
+          ))}
+        </div>
+        <p class="legend-note">
+          Every card follows a real engagement. Recon, then exploit, then report. Cards move right as the work gets done.
+        </p>
+      </header>
+
+      <div class="board">
+        {
+          STATUSES.map((s) => {
+            const col = cases.filter((c) => c.data.status === s);
+            return (
+              <div class="col">
+                <div class="col-head">
+                  <StatusTag status={s} />
+                  <span class="count">{pad(col.length)}</span>
+                </div>
+                {col.length === 0 && (
+                  <div class="empty">{s === 'REPORTED' ? 'Nothing reported yet. First case lands here.' : 'Empty'}</div>
+                )}
+                {col.map((c) => (
+                  <a class="card" href={url(`arsenal/${c.id}`)}>
+                    <div class="card-top">
+                      <span class="label label-fg">CASE {pad(c.data.order)}</span>
+                      <StatusTag status={c.data.status} />
+                    </div>
+                    <h3>{c.data.title}</h3>
+                    <p>{c.data.summary}</p>
+                    <div class="chips">{c.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
+                    <div class="proof">
+                      <span class="label">{c.data.status === 'REPORTED' ? 'Proof' : 'Proof when done'}</span>
+                      <span>{c.data.proof}</span>
+                    </div>
+                    <span class="go">{c.data.status === 'REPORTED' ? 'Read the case study →' : 'View engagement →'}</span>
+                  </a>
+                ))}
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 CERTIFICATIONS -->
+  <section class="section" id="certs">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="label rule">03 / Certifications</span>
+        <h2>Certs</h2>
+        <p class="intro">The roadmap. Dates are targets, and they update when I pass.</p>
+      </header>
+      <ul class="rows">
+        {
+          certs.map((c) => (
+            <li class:list={['row', { 'row-done': c.data.status === 'REPORTED' }]}>
+              <span class="label r-label">{c.data.label}</span>
+              <span class="r-name">{c.data.name}</span>
+              <span><StatusTag status={c.data.status} /></span>
+              <span class="r-target">{c.data.status === 'REPORTED' ? `Passed ${c.data.target}` : `Target ${c.data.target}`}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 04 LABS AND WRITEUPS -->
+  <section class="section" id="labs">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="label rule">04 / Labs and Writeups</span>
+        <h2>Labs</h2>
+        <p class="intro">
+          Boxes I've rooted and competitions I've played, written up step by step. Only retired boxes get public writeups.
+        </p>
+      </header>
+
+      {
+        stats.length > 0 && (
+          <div class="stats">
+            {stats.map((s) => (
+              <div class="stat">
+                <span class="n">{s.n}</span>
+                <span class="label">{s.l}</span>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        writeups.length > 0 ? (
+          <div class="grid-2">
+            {writeups.map((w, i) => (
+              <a class="card" href={url(`writeups/${w.id}`)}>
+                <div class="card-top">
+                  <span class="label label-fg">FINDING {pad(writeups.length - i)}</span>
+                  <StatusTag status="REPORTED" />
+                </div>
+                <h3>{w.data.title}</h3>
+                <span class="label">
+                  {w.data.platform} / {w.data.difficulty} / {fmtMonth(w.data.date)}
+                </span>
+                <p>{w.data.trick}</p>
+                <span class="go">Read the writeup →</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="empty">No public writeups yet. They go up once the boxes retire.</div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 05 BUILDS -->
+  <section class="section" id="builds">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="label rule">05 / Builds</span>
+        <h2>Builds</h2>
+        <p class="intro">Web and AI projects. Some of these are now targets for my security work.</p>
+      </header>
+      <div class="grid-3">
+        {
+          builds.map((b) => {
+            const target = b.data.targetOf ? cases.find((c) => c.id === b.data.targetOf) : undefined;
+            const Tag = b.data.href || b.data.repo ? 'a' : 'div';
+            return (
+              <Tag class="card" href={b.data.href ?? b.data.repo} target={Tag === 'a' ? '_blank' : undefined} rel={Tag === 'a' ? 'noopener' : undefined}>
+                <div class="card-top">
+                  <span class="label label-fg">BUILD {pad(b.data.order)}</span>
+                  {target && <span class="label">Target / CASE {pad(target.data.order)}</span>}
+                </div>
+                <h3>{b.data.title}</h3>
+                <p>{b.data.summary}</p>
+                <div class="chips">{b.data.tags.map((t) => <span class="chip">{t}</span>)}</div>
+              </Tag>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 RESUME -->
+  <section class="section" id="resume">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="label rule">06 / Resume</span>
+        <h2>Resume</h2>
+        <p class="intro">The short version is below. The full version is one click away.</p>
+        <div class="btns">
+          {CONTACT.resumePdf && <a class="btn btn-solid" href={url(CONTACT.resumePdf)} download>Download PDF <span class="arrow">↓</span></a>}
+          <a class="btn" href={url('cv')}>One page CV <span class="arrow">→</span></a>
+        </div>
+      </header>
+
+      <div class="resume-grid">
+        <div>
+          <p class="label" style="margin-bottom:14px">Experience</p>
+          <ul class="timeline">
+            {
+              experience.map((e, i) => (
+                <li class="tl-item">
+                  <span class="label">ROLE {pad(i + 1)}</span>
+                  <span class="t">{e.title}</span>
+                  <span class="o">{e.org}</span>
+                  <span class="mono d" style="color:var(--muted)">{e.dates}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <p class="label" style="margin-bottom:14px">Education</p>
+          <div class="timeline">
+            <div class="tl-item" style="grid-template-columns:1fr">
+              <span class="t">{EDUCATION.school}</span>
+              <span class="o">{EDUCATION.degree}</span>
+              <span class="mono" style="color:var(--muted)">{EDUCATION.dates}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 WISUUL. -->
+  <section class="section wisuul" id="wisuul">
+    <div class="wisuul-bg" aria-hidden="true">
+      {
+        WISUUL.bgVideo ? (
+          <video data-bg autoplay muted loop playsinline preload="metadata" poster={url(WISUUL.poster)}>
+            {WISUUL.bgVideo.webm && <source src={url(WISUUL.bgVideo.webm)} type="video/webm" />}
+            {WISUUL.bgVideo.mp4 && <source src={url(WISUUL.bgVideo.mp4)} type="video/mp4" />}
+          </video>
+        ) : (
+          <img src={url(WISUUL.poster)} alt="" loading="lazy" decoding="async" />
+        )
+      }
+    </div>
+    <div class="wrap">
+      <span class="label rule label-fg" style="display:flex;gap:12px">07 / Off the clock</span>
+      <h2 class="wordmark" style="margin-top:24px">wisuul.</h2>
+      <p class="copy">
+        I also build a brand in hard techno. I produce and DJ as wisuul., releasing on Spotify and Apple Music and playing
+        clubs across North Carolina. Same mindset as security. Learn the system, then push it until something breaks.
+      </p>
+      <div class="played" aria-label="Played at">
+        <span class="label" style="margin-right:16px">Played</span>
+        {WISUUL.played.map((p) => <span>{p.venue}, {p.city}</span>)}
+      </div>
+      <div class="wisuul-grid">
+        <SoundCloud track={WISUUL.featuredRelease.soundcloud} title={WISUUL.featuredRelease.title} />
+        <div style="display:grid;gap:14px;justify-items:start">
+          <span class="label">Press, mixes, downloads</span>
+          <a class="btn btn-solid" href={url('wisuul')}>Press kit and bookings <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 ABOUT -->
+  <section class="section" id="about">
+    <div class="wrap about-grid">
+      <div>
+        <span class="label">08 / About</span>
+        <h2 style="font-size:clamp(44px,9vw,96px);margin-top:18px">About</h2>
+      </div>
+      <p class="about-copy">
+        I'm Owen, a cybersecurity student at App State. I started in computer science, moved to cybersecurity, and now spend
+        most of my free time breaking things on purpose. I care about AI security because the newest systems are the least
+        tested. When I'm not in a lab I'm usually making music or playing bass drum in the App State drumline.
+      </p>
+    </div>
+  </section>
+
+  <!-- 09 CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <span class="label rule" style="display:flex;gap:12px">09 / Contact</span>
+      <h2 style="margin-top:24px">Let's talk.</h2>
+      <p class="copy">
+        Open to summer 2027 internships, security projects and collaborations. The fastest way to reach me is email.
+      </p>
+      <nav class="link-list" aria-label="Contact links">
+        <EmailLink email={CONTACT.email}>Email <span class="label">↗</span></EmailLink>
+        <a href={CONTACT.linkedin} target="_blank" rel="noopener me">LinkedIn <span class="label">↗</span></a>
+        <a href={CONTACT.github} target="_blank" rel="noopener me">GitHub <span class="label">↗</span></a>
+        <a href={url('cv')}>Resume <span class="label">→</span></a>
+      </nav>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,35 @@
+---
+import { url } from '../lib/util';
+
+const home = url('');
+const links = [
+  ['arsenal', 'Arsenal'],
+  ['certs', 'Certs'],
+  ['labs', 'Labs'],
+  ['builds', 'Builds'],
+  ['resume', 'Resume'],
+  ['wisuul', 'wisuul.'],
+  ['about', 'About'],
+  ['contact', 'Contact'],
+];
+---
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href={home} aria-label="Owen Andrews, home">owen_andrews<span class="cursor" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Sections">
+      {links.map(([id, label]) => <a href={`${home}#${id}`}>{label}</a>)}
+    </nav>
+    <div class="nav-tools">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light theme" title="Toggle theme">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path></svg>
+      </button>
+      <button class="icon-btn nav-menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14" stroke="currentColor" stroke-width="1.5"></path></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="wrap nav-drawer" id="nav-drawer" aria-label="Sections">
+    {links.map(([id, label]) => <a href={`${home}#${id}`}>{label}</a>)}
+  </nav>
+</header>

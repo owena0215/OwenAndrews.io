@@ -1,0 +1,161 @@
+---
+import { CONTACT } from '../config';
+import { url } from '../lib/util';
+---
+
+<div
+  id="term"
+  class="term"
+  hidden
+  data-eu={CONTACT.email.user}
+  data-ed={CONTACT.email.domain}
+  data-resume={url('cv')}
+  data-wisuul={url('wisuul')}
+>
+  <div class="term-win" role="dialog" aria-modal="true" aria-labelledby="term-title">
+    <div class="term-bar">
+      <span id="term-title">owen@portfolio: ~</span>
+      <button class="term-x" type="button" aria-label="Close terminal">×</button>
+    </div>
+    <div class="term-out" id="term-out" aria-live="polite"></div>
+    <form class="term-form" autocomplete="off">
+      <label for="term-in">$</label>
+      <input id="term-in" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" />
+    </form>
+  </div>
+</div>
+
+<script>
+  const root = document.getElementById('term') as HTMLElement;
+  const out = document.getElementById('term-out') as HTMLElement;
+  const input = document.getElementById('term-in') as HTMLInputElement;
+  const form = root.querySelector('form') as HTMLFormElement;
+  const decode = (s: string) => atob(s).split('').reverse().join('');
+  const email = () => `${decode(root.dataset.eu!)}@${decode(root.dataset.ed!)}`;
+
+  let lastFocus: Element | null = null;
+  let greeted = false;
+  const history: string[] = [];
+  let hIndex = 0;
+
+  const print = (text: string, cls = '') => {
+    const line = document.createElement('div');
+    line.className = `term-line ${cls}`.trim();
+    line.textContent = text;
+    out.appendChild(line);
+    out.scrollTop = out.scrollHeight;
+  };
+  const go = (href: string, delay = 700) => setTimeout(() => (location.href = href), delay);
+
+  const commands: Record<string, () => void> = {
+    help: () =>
+      print(
+        [
+          'available commands:',
+          '  help             list commands',
+          '  whoami           who is this',
+          '  ls certs         cert roadmap',
+          '  ls arsenal       tools and labs',
+          '  cat status.txt   availability',
+          '  cat wisuul.txt   the other job',
+          '  contact          print email, open mail app',
+          '  sudo hire owen   you know what this does',
+          '  clear            clear the screen',
+          '  exit             close the terminal',
+        ].join('\n'),
+      ),
+    whoami: () => print('owen. cybersecurity student. red teaming and AI security.'),
+    'ls certs': () => print('security+ [in progress] / pnpt [queued] / cpts_or_oscp [queued]'),
+    'ls arsenal': () => print('llm_red_team / ad_lab / recon_tool / soc_lab'),
+    'cat status.txt': () => print('open to summer 2027 internships'),
+    'cat wisuul.txt': () => {
+      print('hard techno producer and dj.');
+      print('opening /wisuul ...', 'dim');
+      go(root.dataset.wisuul!);
+    },
+    contact: () => {
+      const addr = email();
+      print(addr);
+      print('opening mail app ...', 'dim');
+      location.href = `mailto:${addr}`;
+    },
+    'sudo hire owen': () => {
+      print('[sudo] password for recruiter: ********', 'dim');
+      print('permission granted. opening the resume.');
+      go(root.dataset.resume!, 900);
+    },
+    clear: () => out.replaceChildren(),
+    exit: () => close(),
+  };
+
+  function run(raw: string) {
+    const cmd = raw.trim().replace(/\s+/g, ' ');
+    print(raw, 'cmd');
+    if (!cmd) return;
+    history.push(cmd);
+    hIndex = history.length;
+    const fn = commands[cmd.toLowerCase()];
+    if (fn) fn();
+    else if (cmd.toLowerCase().startsWith('sudo ')) print('nice try. this incident will be reported.', 'dim');
+    else print(`command not found: ${cmd}. type 'help'.`, 'dim');
+  }
+
+  function open() {
+    if (!root.hidden) return;
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (!greeted) {
+      print('owen_andrews portfolio shell. type \'help\' to list commands.', 'dim');
+      greeted = true;
+    }
+    input.focus();
+  }
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true;
+    document.body.style.overflow = '';
+    (lastFocus as HTMLElement | null)?.focus?.();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run(input.value);
+    input.value = '';
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && history.length) {
+      e.preventDefault();
+      hIndex = Math.max(0, hIndex - 1);
+      input.value = history[hIndex];
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      hIndex = Math.min(history.length, hIndex + 1);
+      input.value = history[hIndex] ?? '';
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = input.value.toLowerCase();
+      const match = Object.keys(commands).filter((c) => c.startsWith(v));
+      if (v && match.length === 1) input.value = match[0];
+      else if (v && match.length > 1) print(match.join('   '), 'dim');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    const typing = t !== input && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (e.key === '`' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      root.hidden ? open() : close();
+    } else if (e.key === 'Escape' && !root.hidden) {
+      close();
+    }
+  });
+
+  root.addEventListener('click', (e) => {
+    if (e.target === root) close();
+  });
+  root.querySelector('.term-x')?.addEventListener('click', close);
+  document.querySelectorAll('[data-term-open]').forEach((b) => b.addEventListener('click', open));
+</script>

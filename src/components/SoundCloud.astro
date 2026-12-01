@@ -1,0 +1,35 @@
+---
+// Click-to-load SoundCloud player. Nothing from SoundCloud loads until the button is pressed.
+interface Props {
+  track: string;
+  title: string;
+  label?: string;
+}
+const { track, title, label = 'FEATURED RELEASE' } = Astro.props;
+const src =
+  'https://w.soundcloud.com/player/?url=' +
+  encodeURIComponent(track) +
+  '&color=%23000000&auto_play=true&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false';
+
+// Deterministic fake waveform for the placeholder
+const bars = Array.from({ length: 64 }, (_, i) => {
+  const v = Math.abs(Math.sin(i * 0.9) * 0.6 + Math.sin(i * 0.23) * 0.4);
+  return Math.round(18 + v * 82);
+});
+---
+
+<div class="sc" data-sc-src={src} data-sc-title={title}>
+  <button class="sc-play" type="button" aria-label={`Load SoundCloud player and play ${title}`}>
+    <span class="sc-icon" aria-hidden="true">
+      <svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1.5v17L17 10z" fill="currentColor"></path></svg>
+    </span>
+    <span class="sc-meta">
+      <span class="label">{label}</span>
+      <span class="sc-title">{title}</span>
+      <span class="mono" style="color:var(--muted);font-size:11px">Click to load SoundCloud</span>
+    </span>
+    <span class="sc-wave" aria-hidden="true">
+      {bars.map((h) => <i style={`height:${h}%`}></i>)}
+    </span>
+  </button>
+</div>

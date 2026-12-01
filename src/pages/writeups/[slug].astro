@@ -1,0 +1,43 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StatusTag from '../../components/StatusTag.astro';
+import { url, fmtMonth } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const writeups = await getCollection('writeups', ({ data }) => !data.draft);
+  return writeups.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'writeups'>;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+
+<Base title={`${d.title} writeup | Owen Andrews`} description={d.trick}>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="crumbs label">
+        <a href={url('#labs')}>← Labs</a><span>/</span><span class="label-fg">Writeup</span><StatusTag status="REPORTED" />
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.trick}</p>
+    </div>
+  </section>
+  <section class="wrap" style="padding-block:40px">
+    <div class="meta-grid">
+      <div><span class="label">Platform</span><span>{d.platform}</span></div>
+      <div><span class="label">Difficulty</span><span>{d.difficulty}</span></div>
+      <div><span class="label">Type</span><span>{d.kind === 'box' ? 'Box' : 'Competition'}</span></div>
+      <div><span class="label">Date</span><span>{fmtMonth(d.date)}</span></div>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <article class="prose"><Content /></article>
+    </div>
+  </section>
+</Base>

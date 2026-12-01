@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { CONTACT, EXPERIENCE, EDUCATION } from '../config';
+import { url } from '../lib/util';
+
+const certs = (await getCollection('certs')).sort((a, b) => a.data.order - b.data.order);
+const cases = (await getCollection('arsenal')).sort((a, b) => a.data.order - b.data.order);
+const builds = (await getCollection('builds')).sort((a, b) => a.data.order - b.data.order);
+const experience = EXPERIENCE.filter((e) => e.title);
+const statusWord = { RECON: 'Planned', EXPLOITING: 'In progress', REPORTED: 'Complete' } as const;
+---
+
+<Base title="CV | Owen Andrews" description="One page CV for Owen Andrews, cybersecurity student at Appalachian State." bodyClass="cv-page">
+  <div class="wrap cv">
+    <div class="cv-actions btns">
+      <a class="btn" href={url('')}>← Back</a>
+      <button class="btn btn-solid" type="button" onclick="window.print()">Print / save as PDF</button>
+      {CONTACT.resumePdf && <a class="btn" href={url(CONTACT.resumePdf)} download>Download PDF ↓</a>}
+    </div>
+
+    <header class="cv-head">
+      <div>
+        <h1>Owen Andrews</h1>
+        <p class="cv-role">Cybersecurity student. Red teaming, pen testing, AI security.</p>
+      </div>
+      <ul class="cv-contact mono">
+        <li><EmailLink email={CONTACT.email} showAddress>Email</EmailLink></li>
+        <li><a href={CONTACT.linkedin}>LinkedIn</a></li>
+        <li><a href={CONTACT.github}>GitHub</a></li>
+        <li>Boone and Charlotte, NC</li>
+      </ul>
+    </header>
+
+    <section class="cv-sec">
+      <h2 class="label">Education</h2>
+      <div class="cv-item">
+        <div><strong>{EDUCATION.school}</strong><span>{EDUCATION.degree}</span></div>
+        <span class="mono">{EDUCATION.dates}</span>
+      </div>
+    </section>
+
+    <section class="cv-sec">
+      <h2 class="label">Security projects</h2>
+      {
+        cases.map((c) => (
+          <div class="cv-item">
+            <div>
+              <strong>{c.data.title}</strong>
+              <span>{c.data.summary}</span>
+            </div>
+            <span class="mono">{statusWord[c.data.status]}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv-sec">
+      <h2 class="label">Experience</h2>
+      {
+        experience.map((e) => (
+          <div class="cv-item">
+            <div><strong>{e.title}</strong><span>{e.org}</span></div>
+            <span class="mono">{e.dates}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv-sec">
+      <h2 class="label">Certifications</h2>
+      {
+        certs.map((c) => (
+          <div class="cv-item">
+            <div><strong>{c.data.name}</strong></div>
+            <span class="mono">{c.data.status === 'REPORTED' ? `Earned ${c.data.target}` : `Target ${c.data.target}`}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv-sec">
+      <h2 class="label">Builds</h2>
+      <p class="cv-builds">
+        {builds.map((b, i) => <span><strong>{b.data.title}</strong> ({b.data.tags.join(', ')}){i < builds.length - 1 ? '. ' : '.'}</span>)}
+      </p>
+    </section>
+
+    <section class="cv-sec">
+      <h2 class="label">Skills</h2>
+      <p class="cv-builds">
+        Python, JavaScript, Nmap, BloodHound, Impacket, Active Directory, Windows Server, OWASP LLM Top 10, OpenAI API,
+        Cloudflare Workers, Wazuh / Splunk, log analysis.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style is:global>
+  .cv { max-width: 860px; padding-block: 40px 80px; }
+  .cv-actions { margin-bottom: 40px; }
+  .cv-head { display: grid; gap: 20px; padding-bottom: 24px; border-bottom: 2px solid var(--fg); }
+  @media (min-width: 700px) { .cv-head { grid-template-columns: 1fr auto; align-items: end; } }
+  .cv-head h1 { font-size: clamp(40px, 8vw, 64px); }
+  .cv-role { color: var(--muted); margin-top: 8px; }
+  .cv-contact { display: grid; gap: 2px; font-size: 13px; }
+  .cv-contact a { text-decoration: none; }
+  .cv-sec { padding-top: 22px; }
+  .cv-sec h2 { margin-bottom: 8px; }
+  .cv-item { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .cv-item > div { display: grid; gap: 1px; }
+  .cv-item strong { font-weight: 800; letter-spacing: -0.01em; }
+  .cv-item span { color: var(--muted); font-size: 15px; }
+  .cv-item .mono { white-space: nowrap; font-size: 12px; }
+  .cv-builds { font-size: 15px; color: var(--muted); }
+  .cv-builds strong { color: var(--fg); font-weight: 600; }
+
+  @media print {
+    @page { margin: 14mm; }
+    :root { --bg: #fff; --fg: #000; --muted: #444; --border: #ccc; }
+    body { font-size: 11pt; }
+    .nav, .footer, .cv-actions, .skip, .term { display: none !important; }
+    .cv { padding: 0; max-width: none; }
+    .cv-item { break-inside: avoid; padding: 4px 0; }
+    .cv-sec { padding-top: 12px; }
+    a { text-decoration: none; }
+  }
+</style>

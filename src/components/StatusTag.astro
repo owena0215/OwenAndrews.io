@@ -1,0 +1,7 @@
+---
+import type { Status } from '../lib/util';
+interface Props { status: Status }
+const { status } = Astro.props;
+---
+
+<span class={`tag tag-${status.toLowerCase()}`}>{status}</span>
